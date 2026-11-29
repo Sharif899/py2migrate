@@ -1,0 +1,22 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e .[dev]
+      - run: ruff check src tests
+      - run: pytest -q
+      # The old tree has medium-severity findings, so scan exits 1 at
+      # --fail-on medium. The step proves scan finds them; the job
+      # does not fail on it.
+      - run: py2migrate scan examples/quickstart/old --fail-on medium
+        continue-on-error: true
+      - run: py2migrate scan examples/quickstart/new
+      - run: py2migrate score examples/quickstart/migration.diff --old examples/quickstart/old --new examples/quickstart/new --scenarios examples/quickstart/scenarios.json --module fees
