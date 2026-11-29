@@ -1,0 +1,1 @@
+[{"args":[100.0],"call":"fee"},{"args":[49.99],"call":"fee"},{"args":[100.0],"call":"total_with_fee"},{"args":[49.99],"call":"total_with_fee"},{"args":[10.054],"call":"round_money"},{"args":[0.1],"call":"round_money"}]

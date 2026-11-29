@@ -1,0 +1,8 @@
+# Example config. Copy to py2migrate.toml in the root of the repo you
+# scan, and adjust the globs. Everything here is optional: without a
+# config file the tool scans everything and fails on high-severity
+# findings, and a migration needs 80 out of 100 to pass.
+[tool.py2migrate]
+ignore = ["tests/fixtures/*", "vendor/*"]
+fail_on = "high"
+min_score = 80

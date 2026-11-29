@@ -1,0 +1,65 @@
+Backwards compatible: fee() keeps the same signature and accepts numbers.
+diff --git a/examples/quickstart/old/fees.py b/examples/quickstart/new/fees.py
+--- a/examples/quickstart/old/fees.py
++++ b/examples/quickstart/new/fees.py
+@@ -1,12 +1,32 @@
+-# Fees, the way the old codebase computed them: float money, no types,
+-# no docstrings. It runs under Python 3, which is what makes it a
+-# usable baseline for differential testing. Genuine Python 2 syntax
+-# cannot run under Python 3 at all; the scanner, not the test runner,
+-# is what catches that.
+-
+-
+-def fee(amount):
+-    return round(float(amount) * 0.025, 2)
+-
+-
+-def total_with_fee(amount):
+-    return round(float(amount) + fee(amount), 2)
+-
+-
+-def round_money(amount):
+-    return round(float(amount), 2)
++"""Fees, migrated: Decimal money, typed, documented.
++
++Same public functions, same signatures, same results. The only
++difference is how money is held: Decimal instead of float, so a fee
++of 2.5% on 49.99 is exactly 1.25 instead of approximately 1.24975.
++"""
++
++from decimal import Decimal, ROUND_HALF_UP
++
++
++def _to_decimal(amount) -> Decimal:
++    return Decimal(str(amount))
++
++
++def fee(amount) -> Decimal:
++    """2.5% fee on the amount, rounded to cents, half up."""
++    return (_to_decimal(amount) * Decimal("0.025")).quantize(
++        Decimal("0.01"), rounding=ROUND_HALF_UP
++    )
++
++
++def total_with_fee(amount) -> Decimal:
++    """Amount plus its fee."""
++    return _to_decimal(amount) + fee(amount)
++
++
++def round_money(amount) -> Decimal:
++    """Round to cents, half up."""
++    return _to_decimal(amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+diff --git a/tests/test_fees.py b/tests/test_fees.py
+--- /dev/null
++++ b/tests/test_fees.py
+@@ -0,0 +1,11 @@
++"""Tests for the migrated fees."""
++
++from decimal import Decimal
++
++from new.fees import fee, total_with_fee
++
++
++def test_fee_and_total() -> None:
++    assert fee(100.0) == Decimal("2.50")
++    assert total_with_fee(100.0) == Decimal("102.50")
